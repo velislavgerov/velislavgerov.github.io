@@ -1,18 +1,17 @@
-# Cloudflare Pages migration
+# Hosting gerov.dev
 
-Project: `gerov-dev` in account `velislavgerov`.
+Cloudflare Pages project `gerov-dev` serves [gerov.dev](https://gerov.dev/). Namecheap remains the registrar. Cloudflare became authoritative on 20 December 2026.
 
-- Staging/production alias: https://gerov-dev.pages.dev/
-- Git source: `velislavgerov/velislavgerov.github.io`, production branch `master`.
-- Build: `python3 scripts/build-site.py`; output: `dist`.
-- Public asset allowlist excludes worker source, project notes, scripts and Git metadata.
-- Automatic Git production deployments are enabled; no additional deployment token is stored in GitHub.
-- Source deployment `907223d5-c59a-4dec-9589-21b61d68da6a` (`98727eee1b267ca7a3bcbd77a70e08d4f6225230`) succeeded on 14 October 2026. Production alias homepage matches repository bytes.
+- Cloudflare builds `master` from `velislavgerov/velislavgerov.github.io` with `python3 scripts/build-site.py` and publishes `dist`. The build excludes Worker source, notes, scripts and Git metadata.
+- Compare the [production alias](https://gerov-dev.pages.dev/) with the custom domain after deployment. Cloudflare strips the `email_off` comments around the contact link on the custom domain. The link should work without JavaScript.
+- The proxied apex points to `gerov-dev.pages.dev`. The proxied `www` alias points to `gerov.dev`. A Cloudflare redirect rule returns a permanent redirect to HTTPS on the apex and preserves the path and query string.
 
-## Cutover pending
+## Migration checks
 
-`gerov.dev` still uses Namecheap registrar nameservers and GitHub Pages A records. Root-domain Pages hosting requires a Cloudflare zone and nameserver delegation. Before switching, export the complete authoritative DNS inventory, including MX, TXT/DKIM/SPF/DMARC, verification, wildcard and subdomain records. DNS queries alone cannot enumerate the complete zone.
+The custom domain and certificate became active. Both Cloudflare IPv4 addresses served the homepage, experiments, résumé, stylesheet, icons and verification file from the Pages build. The `.html` verification URL redirects to the extensionless path. The HTTP and HTTPS redirects from `www` preserved paths and query strings.
 
-Copy and review the inventory, associate the root and www domains with this project, verify intended apex/www behavior and email/subdomain preservation, then change registrar nameservers and verify activation/TLS/routes. Do not guess missing records or change DNSSEC without inspecting its state. CINDY's separate pending cutover is not implied by this migration.
+Subprojects retain their existing hosts. Keep their DNS records separate from the portfolio. Preserve the `pozdravi` redirect, ownership records and Cloudflare Email Routing. The domain has one combined SPF record for Google and Cloudflare.
 
-Keep the existing GitHub Pages deployment and DNS values for rollback until the custom domain is verified on Cloudflare. After a successful cutover, retire the legacy GitHub deployment workflow and update this record. Current migration preparation does not change domain delegation or mail delivery.
+## Website rollback
+
+Prefer a previous successful production deployment in Cloudflare Pages. The GitHub Pages fallback can be refreshed manually from `master` using GitHub Actions. Before routing traffic there, verify the fallback content, custom domain and certificate. The prior DNS-only apex records were `185.199.108.153`, `185.199.109.153`, `185.199.110.153` and `185.199.111.153`. The prior `www` CNAME pointed to `velislavgerov.github.io`. Keep DNS delegation, mail and subproject records in place during a website rollback.
